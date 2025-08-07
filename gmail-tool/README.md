@@ -14,9 +14,15 @@ This tool provides complete Gmail functionality from the command line with an in
 - Inbox analysis and export
 - Smart features like unsubscribe detection
 
-## Setup
+## Setup (Bun)
 
-### 1. Google Cloud Console Setup
+Use central secrets or env vars:
+- Env: `GMAIL_CLIENT_ID` and `GMAIL_CLIENT_SECRET`
+- Central: `~/.config/tool-library/secrets.json` under `google.client_id` and `google.client_secret`
+
+Then run `gmail auth` to complete OAuth.
+
+### Legacy Google Cloud Console Setup (still required to obtain client id/secret)
 1. Go to https://console.cloud.google.com/
 2. Create a new project or select existing
 3. Enable Gmail API:

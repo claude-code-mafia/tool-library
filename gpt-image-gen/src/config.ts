@@ -32,7 +32,15 @@ export class ConfigManager {
   }
 
   getApiKey(): string | undefined {
-    return process.env.OPENAI_API_KEY || this.config.apiKey;
+    // ENV > tool-local config > central secrets
+    const envKey = process.env.OPENAI_API_KEY || this.config.apiKey;
+    if (envKey) return envKey;
+    try {
+      const central = JSON.parse(readFileSync(join(homedir(), ".config", "tool-library", "secrets.json"), "utf-8"));
+      return central?.openai?.api_key;
+    } catch {
+      return undefined;
+    }
   }
 
   setApiKey(apiKey: string): void {

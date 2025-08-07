@@ -27,9 +27,15 @@ cd tool-library/new-tool-name
 ```
 
 ### 2. Create the Main Executable
-Name it consistently: `tool-name.py`, `tool-name.sh`, or just `tool-name`
+Prefer Bun: `tool-name.ts` compiled to a single binary
 
-**Python example:**
+**Bun (TypeScript) example:**
+```ts
+#!/usr/bin/env bun
+console.log("Result");
+```
+
+**Python example (legacy):**
 ```python
 #!/usr/bin/env python3
 import argparse
@@ -151,13 +157,12 @@ tool-library/
 ├── bin/                    # Command wrappers (auto-created)
 ├── install-tool.sh         # Universal installer
 ├── CLI_CREATION_GUIDE.md   # Detailed guide
+├── lib/config.ts           # Central secrets helper (~/.config/tool-library/secrets.json)
 ├── tool-name/
-│   ├── tool-name.py       # Main executable
+│   ├── tool-name.ts       # Main Bun entry (compiled to binary)
+│   ├── build.sh           # Build script (bun build)
 │   ├── README.md          # Human docs
 │   ├── CLAUDE.md          # AI instructions
-│   ├── requirements.txt   # Python deps
-│   ├── setup.sh          # Optional setup
-│   └── venv/             # Python virtualenv
 ```
 
 ### Naming Conventions
@@ -178,10 +183,15 @@ tool-library/
 
 ## Current Tools
 
-- **gmail / gmail-advanced**: Email management
-- **grok**: xAI chat and X/Twitter analysis  
-- **current-time**: Network time retrieval
-- **typefully**: Twitter/X content creation
+- **grok**: X research (default model grok-4)
+- **gmail**: Gmail list/read (OAuth)
+- **gcal**: Google Calendar list/create/delete (OAuth)
+- **google-maps**: Geocoding/directions/places
+- **square**: Payments/customers/catalog
+- **cal-com**: Bookings/events
+- **typefully**: Create/list tweets/threads
+- **gpt-image-gen**: GPT-Image-1 generator
+- **uploadthing**: Upload files to UploadThing
 
 ## Best Practices
 

@@ -4,58 +4,57 @@ A collection of useful command-line tools for various tasks.
 
 ## Tools
 
-### 1. [Image Generation Tool](./image-gen-tool/)
-A simple Python script for generating images using OpenAI's image generation API with sensible defaults.
+### Bun CLI Tools
 
-### 2. [Gmail CLI Tool](./gmail-tool/)
-Comprehensive command-line interface for Gmail with advanced features like bulk operations and inbox analysis.
-
-### 3. [Time Tool](./time-tool/)
-Network-based accurate time retrieval tool that fetches current time from reliable sources.
-
-### 4. [Grok CLI Tool](./grok-tool/)
-Command-line interface for xAI's Grok API, specialized for X/Twitter analysis and uncensored content generation.
-
-### 5. [Cloudflare Images Tool](./cloudflare-images/)
-Upload and manage images on Cloudflare Images with a simple command-line interface. Perfect for converting local image files to web-accessible URLs.
+- `gpt-image-gen/` — Generate images via OpenAI GPT-Image-1 (Bun binary)
+- `uploadthing/` — Upload files to UploadThing
+- `grok/` — X research with Grok 4 (latest)
+- `gmail-tool/` — Gmail (OAuth) basic list/read
+- `google-calendar/` — Calendar list/create/delete
+- `google-maps/` — Geocoding, directions, places
+- `square/` — Payments, customers, catalog
+- `cal-com/` — Bookings and event types
+- `typefully-tool/` — Create/list tweets/threads
 
 ## Structure
 
 ```
 tool-library/
 ├── README.md                 # This file
-├── gmail-tool/              # Gmail CLI with advanced features
-│   ├── README.md
-│   ├── gmail_cli.py
-│   ├── gmail_advanced.py
-│   └── setup.sh
-├── grok-tool/               # Grok AI CLI for X analysis
-│   ├── README.md
-│   ├── grok_cli.py
-│   └── setup.sh
-├── cloudflare-images/       # Cloudflare Images upload tool
-│   ├── README.md
-│   ├── cf-images
-│   └── setup.sh
-├── image-gen-tool/          # Image generation tool
-│   ├── README.md
-│   ├── generate_image.py
-│   └── examples/
-└── time-tool/               # Current time retrieval
-    ├── README.md
-    └── get-current-time.sh
+├── bin/                      # Wrappers for commands
+├── lib/config.ts             # Central secrets helper (~/.config/tool-library/secrets.json)
+├── grok/                     # Bun-based Grok CLI
+├── gmail-tool/               # Bun Gmail CLI
+├── google-calendar/          # Bun Calendar CLI
+├── google-maps/              # Bun Maps CLI
+├── square/                   # Bun Square CLI
+├── cal-com/                  # Bun Cal.com CLI
+├── uploadthing/              # Bun UploadThing CLI
+├── gpt-image-gen/            # Bun Image generator
+└── typefully-tool/           # Bun Typefully CLI
 ```
 
 ## Requirements
 
-- Python 3.6+
-- OpenAI API key set as environment variable `OPENAI_API_KEY`
+- Bun 1.0+
+- API keys in env or central secrets file
 
-## Contributing
+## Secrets
 
-Each tool should have:
-1. Its own directory
-2. A README with usage instructions
-3. Minimal dependencies (prefer standard library)
-4. Clear error messages
-5. Example outputs where applicable
+Centralized secrets path: `~/.config/tool-library/secrets.json`
+
+Example:
+```
+{
+  "grok": { "api_key": "..." },
+  "openai": { "api_key": "..." },
+  "google": { "client_id": "...", "client_secret": "..." },
+  "google_maps": { "api_key": "..." },
+  "square": { "access_token": "...", "environment": "production" },
+  "cal_com": { "api_key": "..." },
+  "typefully": { "api_key": "..." },
+  "uploadthing": { "api_key": "..." }
+}
+```
+
+Env vars still work and take priority.

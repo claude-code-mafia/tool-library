@@ -2,20 +2,17 @@
 
 A unified command-line interface for Google Calendar with comprehensive event management, scheduling, and analysis features.
 
-## Installation
+## Installation (Bun)
 
-```bash
-./install-tool.sh google-calendar
-```
+Already wired to Bun binary via `bin/gcal` and `bin/google-calendar`.
 
-## Setup
+## Setup (Bun)
 
-1. Go to [Google Cloud Console](https://console.cloud.google.com/)
-2. Enable Google Calendar API
-3. Create OAuth 2.0 credentials (Desktop application)
-4. Download `credentials.json` to `~/.gcal-cli/credentials.json`
+Use central secrets or env vars:
+- Env: `GCAL_CLIENT_ID`/`GCAL_CLIENT_SECRET` (or `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`)
+- Central: `~/.config/tool-library/secrets.json` under `google.client_id` and `google.client_secret`
 
-The tool will guide you through authentication on first use.
+Run `gcal auth` to complete OAuth.
 
 ## Commands
 

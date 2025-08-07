@@ -12,15 +12,13 @@ A command-line interface for Google Maps API operations including geocoding, dir
 - **Timezone**: Get timezone information for any location
 - **Elevation**: Get elevation data for coordinates
 
-## Installation
+## Installation (Bun)
 
-```bash
-# From the tool-library directory
-./install-tool.sh google-maps
+Already wired to Bun binary via `bin/google-maps`.
 
-# Or manually set up API key first
-export GOOGLE_MAPS_API_KEY="your-api-key-here"
-```
+Set API key via env or central secrets:
+- Env: `GOOGLE_MAPS_API_KEY`
+- Central: `~/.config/tool-library/secrets.json` under `google_maps.api_key`
 
 ## Setup
 

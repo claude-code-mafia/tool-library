@@ -1,3 +1,0 @@
-#!/bin/bash
-# raycast-cli CLI wrapper
-exec /Users/pete/Projects/tool-library/raycast-cli/venv/bin/python /Users/pete/Projects/tool-library/raycast-cli/raycast-cli.py "$@"

@@ -2,19 +2,15 @@
 
 Command-line interface for managing Cal.com bookings, events, and availability.
 
-## Installation
+## Installation (Bun)
 
-```bash
-./install-tool.sh cal-com
-```
+Already wired to Bun binary via `bin/cal-com`.
 
 ## Configuration
 
-First, authenticate with your Cal.com API key:
-
-```bash
-cal-com auth
-```
+Set API key via env or central secrets:
+- Env: `CALCOM_API_KEY`
+- Central: `~/.config/tool-library/secrets.json` under `cal_com.api_key`
 
 You can find your API key in Cal.com at Settings > Security > API Keys.
 

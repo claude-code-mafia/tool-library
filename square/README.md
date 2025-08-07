@@ -2,26 +2,17 @@
 
 Command-line interface for Square API - manage payments, customers, catalog items, and more.
 
-## Installation
+## Installation (Bun)
 
-```bash
-./install-tool.sh square
-```
+Already wired to Bun binary via `bin/square`.
 
 ## Configuration
 
-Set your Square access token as an environment variable:
-
-```bash
-export SQUARE_ACCESS_TOKEN='your-access-token'
-```
+Set credentials via env or central secrets:
+- Env: `SQUARE_ACCESS_TOKEN`, optional `SQUARE_ENVIRONMENT`
+- Central: `~/.config/tool-library/secrets.json` under `square.access_token` and `square.environment`
 
 Get your access token from: https://developer.squareup.com/apps
-
-### Environment Options
-
-- `SQUARE_ACCESS_TOKEN` (required): Your Square API access token
-- `SQUARE_ENVIRONMENT` (optional): Set to 'sandbox' for testing (default: 'production')
 
 ## Usage
 

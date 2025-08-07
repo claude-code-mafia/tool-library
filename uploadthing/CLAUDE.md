@@ -18,4 +18,4 @@ uploadthing config show
 - Reads `UPLOADTHING_API_KEY` or `~/.uploadthing/config.json`.
 - JSON output contains: `id`, `name`, `size`, `mime`, `url`.
 - On error, exit 1 and print message to stderr.
-- Chain with `b64img` when dealing with base64 inputs.
+- Chain with `b64img` when dealing with base`64 inputs.
