@@ -1,0 +1,3 @@
+#!/bin/bash
+# uploadthing CLI wrapper
+exec /Users/pete/Projects/tool-library/uploadthing/uploadthing "$@"

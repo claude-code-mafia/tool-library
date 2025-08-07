@@ -1,0 +1,2 @@
+#!/bin/bash
+exec /Users/pete/Projects/tool-library/typefully-tool/typefully-cli "$@"
