@@ -1,11 +1,13 @@
 # GPT-Image-Gen CLI
 
-A high-performance command-line tool built with Bun for generating images using OpenAI's GPT-Image-1 model. Unlike DALL-E models, GPT-Image-1 returns base64 data which this tool efficiently converts to binary image files.
+A high-performance command-line tool built with Bun for generating, editing, and creating variations of images using OpenAI's models. Supports GPT-Image-1 for generation and DALL-E 2 for variations and editing.
 
 ## Features
 
 - 🚀 **Lightning Fast** - Built with Bun, <50ms startup time
-- 🎨 **GPT-Image-1 Model** - Specialized for the GPT-Image-1 API
+- 🎨 **Multiple Models** - GPT-Image-1 for generation, DALL-E 2 for variations/edits
+- ✏️ **Image Editing** - Edit existing images with prompts and optional masks
+- 🔄 **Image Variations** - Create variations of existing images
 - 📦 **Base64 Handling** - Automatic conversion from base64 to binary
 - 🔄 **Batch Processing** - Generate multiple images from prompt files
 - 💾 **Multiple Formats** - Support for PNG, JPG, and WebP output
@@ -77,10 +79,36 @@ gpt-image-gen "A happy golden retriever" --output dog.png
 gpt-image-gen "Abstract art" --quality high --size 1024x1536
 ```
 
+### Image Variations (DALL-E 2)
+
+```bash
+# Create variations of an existing image
+gpt-image-gen variations input.png --count 3 --output-dir ./variations/
+
+# Single variation with specific output
+gpt-image-gen variations photo.png --output variation.png
+
+# Different size variations
+gpt-image-gen variations art.png --size 512x512 --count 5
+```
+
+### Image Editing (DALL-E 2)
+
+```bash
+# Edit with mask (transparent areas will be edited)
+gpt-image-gen edit photo.png --mask mask.png "Add a rainbow in the sky"
+
+# Edit without mask (full image context)
+gpt-image-gen edit portrait.png "Make it look like an oil painting"
+
+# Multiple edits
+gpt-image-gen edit scene.png --count 3 "Add fireworks" --output-dir ./edits/
+```
+
 ### Multiple Images
 
 ```bash
-# Generate 3 variations
+# Generate 3 images from prompt
 gpt-image-gen "A magical forest" --count 3 --output-dir ./forests/
 
 # Different formats

@@ -44,3 +44,19 @@ typefully-tool/.typefully/
 generated_*.png
 *.csv
 *.json.backup
+untracked-files.tar.gz
+
+# Compiled binaries (Bun)
+gmail-tool/gmail
+grok/grok
+typefully-tool/typefully-cli
+google-calendar/gcal
+google-maps/google-maps
+cal-com/cal-com
+square/square
+uploadthing/uploadthing
+gpt-image-gen/gpt-image-gen
+b64img/b64img
+cf-images/cf-images
+excel-to-json/excel-to-json
+*/compiled-*

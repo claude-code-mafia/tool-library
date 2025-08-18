@@ -33,12 +33,20 @@ export class ConfigManager {
 
   getApiKey(): string | undefined {
     // ENV > tool-local config > central secrets
-    const envKey = process.env.OPENAI_API_KEY || this.config.apiKey;
+    const envKey = process.env.OPENAI_API_KEY?.trim();
     if (envKey) return envKey;
+    
+    const localKey = this.config.apiKey?.trim();
+    if (localKey) return localKey;
+    
     try {
-      const central = JSON.parse(readFileSync(join(homedir(), ".config", "tool-library", "secrets.json"), "utf-8"));
-      return central?.openai?.api_key;
-    } catch {
+      const centralPath = join(homedir(), ".config", "tool-library", "secrets.json");
+      if (!existsSync(centralPath)) return undefined;
+      const central = JSON.parse(readFileSync(centralPath, "utf-8"));
+      const key = central?.openai?.api_key;
+      return typeof key === "string" ? key.trim() : undefined;
+    } catch (e) {
+      console.error("Failed to read central config:", e);
       return undefined;
     }
   }

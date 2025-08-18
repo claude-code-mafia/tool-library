@@ -1,14 +1,38 @@
 import type { GenerateImageParams, ImageGenerationResponse, GenerationResult } from "./types";
+import { existsSync, readFileSync } from "fs";
+import { homedir } from "os";
+import { join } from "path";
 
 export class GPTImageAPI {
   private apiKey: string;
   private baseURL = "https://api.openai.com/v1/images/generations";
+  private projectId?: string;
+  private organizationId?: string;
   
   constructor(apiKey: string) {
     if (!apiKey) {
       throw new Error("OpenAI API key is required");
     }
-    this.apiKey = apiKey;
+    this.apiKey = apiKey.trim();
+
+    // Optional: support project/org scoping headers for newer OpenAI setups
+    this.projectId = (process.env.OPENAI_PROJECT || process.env.OPENAI_PROJECT_ID || this.readCentral("openai", ["project_id", "project"]) || "").trim() || undefined;
+    this.organizationId = (process.env.OPENAI_ORG || process.env.OPENAI_ORGANIZATION || this.readCentral("openai", ["organization", "org"]) || "").trim() || undefined;
+  }
+
+  private readCentral(section: string, keys: string[]): string | undefined {
+    try {
+      const centralPath = join(homedir(), ".config", "tool-library", "secrets.json");
+      if (!existsSync(centralPath)) return undefined;
+      const all = JSON.parse(readFileSync(centralPath, "utf8"));
+      const obj = all?.[section] || {};
+      for (const k of keys) {
+        if (typeof obj[k] === "string" && obj[k]) return obj[k];
+      }
+      return undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   /**
@@ -18,22 +42,26 @@ export class GPTImageAPI {
     // Validate parameters
     this.validateParams(params);
 
-    const requestBody = {
+    const requestBody: any = {
       model: "gpt-image-1", // CRITICAL: Must be gpt-image-1
       prompt: params.prompt,
       size: params.size || "1024x1024",
       quality: params.quality || "medium",
-      n: params.n || 1,
-      response_format: "b64_json" // GPT-Image-1 only returns base64
+      n: params.n || 1
+      // Note: gpt-image-1 doesn't accept response_format parameter
     };
 
     try {
+      const headers: Record<string, string> = {
+        "Authorization": `Bearer ${this.apiKey}`,
+        "Content-Type": "application/json"
+      };
+      if (this.projectId) headers["OpenAI-Project"] = this.projectId;
+      if (this.organizationId) headers["OpenAI-Organization"] = this.organizationId;
+
       const response = await fetch(this.baseURL, {
         method: "POST",
-        headers: {
-          "Authorization": `Bearer ${this.apiKey}`,
-          "Content-Type": "application/json"
-        },
+        headers,
         body: JSON.stringify(requestBody)
       });
 

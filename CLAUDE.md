@@ -1,6 +1,10 @@
-# Tool Library Instructions
+# CLAUDE.md
 
-This directory contains CLI tools that extend Claude Code's capabilities. Each tool is self-contained and follows standardized conventions for easy installation and usage.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Repository Overview
+
+This is a tool library containing CLI tools that extend Claude Code's capabilities. Each tool is self-contained and follows standardized conventions for easy installation and usage.
 
 ## Quick Start - Installing a Tool
 
@@ -27,57 +31,71 @@ cd tool-library/new-tool-name
 ```
 
 ### 2. Create the Main Executable
-Prefer Bun: `tool-name.ts` compiled to a single binary
+**Prefer Bun/TypeScript** - compile to single binary for best performance
 
-**Bun (TypeScript) example:**
+**Bun (TypeScript) template:**
 ```ts
 #!/usr/bin/env bun
-console.log("Result");
+import { getSecret, setSecret } from "../lib/config";
+
+type CLIArgs = {
+  command?: string;
+  args: string[];
+  json?: boolean;
+  // Add tool-specific options
+};
+
+function printHelp() {
+  console.log(`Tool Name CLI (Bun)
+
+Usage:
+  tool-name list [--json]
+  tool-name get <ID> [--json]
+  tool-name config set api-key <key>
+  tool-name config show
+`);
+}
+
+function parseArgs(argv: string[]): CLIArgs {
+  const out: CLIArgs = { args: [], json: false };
+  // Parse implementation
+  return out;
+}
+
+function getApiKey(): string | undefined {
+  return getSecret({ tool: "tool_name", key: "api_key", env: ["TOOL_API_KEY"] });
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  if (!argv.length || argv[0] === "--help") {
+    printHelp();
+    return;
+  }
+  
+  const args = parseArgs(argv);
+  // Tool logic here
+}
+
+main().catch(e => {
+  console.error(`Error: ${e?.message || e}`);
+  process.exit(1);
+});
 ```
 
-**Python example (legacy):**
-```python
-#!/usr/bin/env python3
-import argparse
-import sys
-
-def main():
-    parser = argparse.ArgumentParser(description='Tool description')
-    parser.add_argument('--json', action='store_true', help='Output as JSON')
-    args = parser.parse_args()
-    
-    try:
-        # Tool logic here
-        print("Result")
-    except Exception as e:
-        print(f"Error: {e}", file=sys.stderr)
-        sys.exit(1)
-
-if __name__ == '__main__':
-    main()
-```
-
-**Shell example:**
+### 3. Create Build Script
 ```bash
+# Create build.sh
+cat > build.sh << 'EOF'
 #!/bin/bash
-set -e
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+cd "$SCRIPT_DIR"
+bun build ./tool-name.ts --compile --outfile ./tool-name
+EOF
 
-# Parse arguments
-while [[ $# -gt 0 ]]; do
-    case $1 in
-        --json) JSON_OUTPUT=true; shift ;;
-        -h|--help) echo "Usage: $0 [options]"; exit 0 ;;
-        *) break ;;
-    esac
-done
-
-# Tool logic here
-echo "Result"
-```
-
-### 3. Make Executable
-```bash
-chmod +x tool-name
+chmod +x build.sh
+./build.sh
 ```
 
 ### 4. Create Documentation
@@ -181,17 +199,45 @@ tool-library/
 - **--project**: Creates global command + updates project CLAUDE.md
 - **Always**: Command wrapper goes in global `bin/`
 
+## Building and Compiling Tools
+
+### Bun Tools (TypeScript → Binary)
+All Bun-based tools can be compiled to single-file binaries:
+
+```bash
+# Build a specific tool
+cd tool-name/
+./build.sh  # or: bun build ./tool-name.ts --compile --outfile ./tool-name
+
+# The compiled binary is standalone and doesn't require Bun runtime
+```
+
+### Common Commands
+- **Build**: `./build.sh` in each tool directory
+- **Install globally**: `./install-tool.sh tool-name`
+- **Test**: Most tools support `--help` and `--json` flags
+- **Config**: Tools use centralized secrets at `~/.config/tool-library/secrets.json`
+
 ## Current Tools
 
-- **grok**: X research (default model grok-4)
-- **gmail**: Gmail list/read (OAuth)
-- **gcal**: Google Calendar list/create/delete (OAuth)
-- **google-maps**: Geocoding/directions/places
-- **square**: Payments/customers/catalog
-- **cal-com**: Bookings/events
-- **typefully**: Create/list tweets/threads
-- **gpt-image-gen**: GPT-Image-1 generator
-- **uploadthing**: Upload files to UploadThing
+### Communication & Social
+- **gmail**: Gmail management (OAuth) - search, read, send, organize emails
+- **grok**: xAI Grok chat interface (default model grok-4) - X/Twitter research and analysis
+- **typefully**: Social media post management - create/schedule tweets and threads
+
+### Cloud & Infrastructure  
+- **uploadthing**: File upload service - upload any file type with metadata
+- **square**: Square payment platform - payments, customers, catalog, inventory
+
+### Calendar & Scheduling
+- **cal-com**: Cal.com scheduling - manage bookings, availability, and event types
+- **gcal** / **google-calendar**: Google Calendar - list, create, delete events (OAuth)
+
+### Maps & Location
+- **google-maps**: Google Maps API - geocoding, reverse geocoding, directions, places, timezone, elevation
+
+### Image Generation
+- **gpt-image-gen**: OpenAI GPT-Image-1 generator - create images from text prompts (base64 output)
 
 ## Best Practices
 
@@ -202,6 +248,34 @@ tool-library/
 5. **JSON output** - Support `--json` flag for automation
 6. **Security** - No hardcoded credentials, use env vars
 
+## Central Configuration
+
+All tools use a shared configuration library at `lib/config.ts` for managing secrets:
+
+```typescript
+import { getSecret, setSecret } from "../lib/config";
+
+// Get a secret (checks env vars first, then secrets.json)
+const apiKey = getSecret({ 
+  tool: "tool_name", 
+  key: "api_key",
+  env: ["TOOL_API_KEY", "FALLBACK_ENV_VAR"]
+});
+
+// Set a secret
+setSecret({ tool: "tool_name", key: "api_key" }, "secret-value");
+```
+
+Secrets are stored in `~/.config/tool-library/secrets.json` with this structure:
+```json
+{
+  "tool_name": {
+    "api_key": "...",
+    "other_config": "..."
+  }
+}
+```
+
 ## Tool Development Workflow
 
 **When asked to "build a CLI for X", follow the standardized workflow:**
@@ -210,12 +284,13 @@ tool-library/
 2. **Plan** the implementation with core operations
 3. **Review** plan against library conventions
 4. **Revise** plan based on review
-5. **Implement** following standard patterns
+5. **Implement** following standard patterns (use Bun/TypeScript by default)
 6. **Test** all functionality and error cases
 7. **Document** with README.md and CLAUDE.md
-8. **Install** using `./install-tool.sh tool-name`
-9. **Verify** the command works globally
-10. **Commit** with descriptive message
+8. **Create build.sh** script for compilation
+9. **Install** using `./install-tool.sh tool-name`
+10. **Verify** the command works globally
+11. **Commit** with descriptive message
 
 See `TOOL_DEVELOPMENT_WORKFLOW.md` for the complete step-by-step process.
 
