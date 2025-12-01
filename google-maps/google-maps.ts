@@ -34,7 +34,7 @@ Usage:
   google-maps reverse-geocode <lat> <lng> [--json]
   google-maps directions <origin> <destination> [--json]
   google-maps distance <origin> <destination> [--json]
-  google-maps place-search <query> [--near <place|lat,lng>] [--radius N] [--json]
+  google-maps place-search <query> [--near <place|lat,lng>] [--radius N] [--pages 1-3] [--json]
   google-maps place-details <place_id> [--fields name rating website ...] [--json]
   google-maps timezone <lat> <lng> [--json]
   google-maps elevation <lat> <lng> [--json]
@@ -104,9 +104,27 @@ async function placeSearch(query: string, opts: Record<string, string>, json: bo
   const params: Record<string, any> = { query }; // using Text Search API
   if (opts.near) params.location = opts.near;
   if (opts.radius) params.radius = Number(opts.radius);
-  const data = await callMaps("/maps/api/place/textsearch/json", params);
-  if (json) console.log(JSON.stringify(data, null, 2));
-  else (data.results || []).slice(0, 5).forEach((p: any) => console.log(`${p.name} (${p.place_id}) - ${p.formatted_address || ''}`));
+
+  const allResults: any[] = [];
+  let pageToken: string | null = null;
+  const maxPages = opts.pages ? Number(opts.pages) : 1;
+
+  for (let page = 0; page < maxPages; page++) {
+    if (pageToken) {
+      // Google requires a short delay before using next_page_token
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      params.pagetoken = pageToken;
+    }
+
+    const data = await callMaps("/maps/api/place/textsearch/json", params);
+    allResults.push(...(data.results || []));
+
+    pageToken = data.next_page_token || null;
+    if (!pageToken) break;
+  }
+
+  if (json) console.log(JSON.stringify({ results: allResults }, null, 2));
+  else allResults.slice(0, 5).forEach((p: any) => console.log(`${p.name} (${p.place_id}) - ${p.formatted_address || ''}`));
 }
 
 async function placeDetails(placeId: string, fields: string[], json: boolean) {
@@ -164,6 +182,7 @@ async function main() {
       for (let i = 0; i < args.args.length; i++) {
         if (args.args[i] === "--near") opts.near = args.args[++i];
         else if (args.args[i] === "--radius") opts.radius = args.args[++i];
+        else if (args.args[i] === "--pages") opts.pages = args.args[++i];
       }
       return placeSearch(String(args.query), opts, json);
     }
